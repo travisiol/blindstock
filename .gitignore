@@ -1,0 +1,11 @@
+# Public repo: only the product code. Working notes, design sources and the trailer stay local.
+/*
+!/.gitignore
+!/README.md
+!/site/
+!/contracts/
+!/keeper/
+node_modules/
+.env
+.env.*
+.vercel/

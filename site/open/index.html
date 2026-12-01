@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Blind Stock box for you</title>
+<meta name="description" content="Someone sealed a box for you. It holds a real slice of a tokenized stock.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="Someone sealed a Blind Stock box for you">
+<meta property="og:description" content="A sealed box with a real slice of a tokenized stock inside. Open it with any wallet.">
+<meta property="og:image" content="https://blindstock.fun/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon-32.png" sizes="32x32">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Caveat:wght@600&family=Bodoni+Moda:ital,opsz,wght@0,6..96,700;1,6..96,400&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0C0C0D;--surface:#1A1A1C;--surface-2:#232326;--border:#34343A;--text:#F1F0EC;--muted:#A3A19B;--accent:#E0301C;--on-primary:#0C0C0D;--ease:cubic-bezier(.2,.7,.2,1)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html,body{background:var(--bg);color:var(--text);font:400 17px/1.5 "Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  img{max-width:100%;height:auto;display:block}
+  a{color:inherit}
+  .top{display:flex;align-items:center;justify-content:space-between;padding:20px 32px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:-.02em;text-decoration:none}
+  .brand img{width:28px;height:28px;border-radius:7px}
+  main{min-height:calc(100vh - 80px);display:grid;place-items:center;padding:20px 20px 60px}
+  .scene{position:relative;width:min(1100px,100%);display:grid;grid-template-columns:1.1fr 1fr;gap:4vw;align-items:center}
+  .stage{position:relative}
+  .stage::before{content:"";position:absolute;inset:8% -8% -6%;background:radial-gradient(ellipse 50% 45% at 50% 70%,rgba(214,150,80,.22),transparent 70%);pointer-events:none}
+  .box{position:relative;width:100%;animation:wait 2.2s var(--ease) infinite}
+  @keyframes wait{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(2deg)}82%{transform:rotate(-2deg)}88%{transform:rotate(1deg)}}
+  .gtag{position:absolute;left:-2%;bottom:-6%;width:min(300px,52%);aspect-ratio:1586/992;container-type:inline-size;transform:rotate(-4deg)}
+  .gtag .t-img{position:absolute;inset:0;width:100%;height:100%}
+  .gtag .t-txt{position:absolute;left:27%;right:27%;top:29%;bottom:22%;display:flex;flex-direction:column;justify-content:center;gap:2cqw}
+  .gtag .line{display:flex;gap:2.6cqw;align-items:baseline;font-family:"Bodoni Moda",serif;font-style:italic;font-size:4.8cqw;color:#6B655B;border-bottom:1px solid rgba(36,33,29,.18);padding-bottom:1cqw}
+  .gtag .hand{font-family:"Caveat",cursive;font-style:normal;font-weight:600;font-size:10cqw;line-height:1;color:#1E2547}
+  h1{font-family:"Bodoni Moda",serif;font-weight:700;font-size:48px;line-height:1.02;letter-spacing:-.015em}
+  .lead{margin-top:14px;color:var(--muted);max-width:440px}
+  .btn{position:relative;display:inline-flex;align-items:center;height:52px;padding:0 18px;border-radius:12px;font:500 15px "Inter Tight",sans-serif;border:0;cursor:pointer;text-decoration:none;transition:transform .16s var(--ease)}
+  .btn:active{transform:scale(.97)}
+  .btn-primary{background:var(--text);color:var(--on-primary)}
+  .btn .band{align-self:stretch;width:7px;margin:0 0 0 14px;background:var(--accent)}
+  .btn:disabled{opacity:.6;cursor:default}
+  .cta{margin-top:26px;display:flex;flex-wrap:wrap;gap:10px}
+  .wallets{display:grid;gap:8px;margin-top:18px;max-width:420px}
+  .w-opt{display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:500 15px "Inter Tight",sans-serif;cursor:pointer;text-decoration:none}
+  .w-opt:hover{border-color:var(--muted)}
+  .w-opt img,.w-ico{width:28px;height:28px;border-radius:8px;flex:none;background:var(--surface-2)}
+  .w-opt span{margin-left:auto;font:13px "Geist Mono",monospace;color:var(--muted)}
+  .msg{margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--surface-2);font-size:15px;max-width:440px}
+  .msg.bad{background:rgba(224,48,28,.12);color:#F7B7AE}
+  .note{margin-top:18px;font-size:13px;color:var(--muted);max-width:440px}
+  .slip{position:relative;width:min(320px,80%);margin:0 auto;aspect-ratio:1122/1402;container-type:inline-size;color:#24211D}
+  .slip .s-img{position:absolute;inset:0;width:100%;height:100%}
+  .slip .s-txt{position:absolute;left:18.5%;right:19%;top:32%;bottom:15%;display:flex;flex-direction:column;transform:rotate(-.7deg)}
+  .slip .s-cert{font-family:"Bodoni Moda",serif;font-style:italic;font-size:5.4cqw;color:#5A544B}
+  .slip .tk{font-family:"Bodoni Moda",serif;font-weight:700;font-size:17cqw;line-height:1;margin-top:2.5cqw;color:#1E1B17}
+  .slip .tks{font-family:"Geist Mono",monospace;font-size:4.4cqw;color:#6B655B;margin-top:1.5cqw}
+  .slip .s-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid rgba(36,33,29,.16);padding-top:3.4cqw}
+  .slip .s-odds{display:grid;gap:.6cqw}.slip .s-odds b{font-family:"Bodoni Moda",serif;font-style:italic;font-weight:700;font-size:6cqw;line-height:1}
+  .slip .s-odds span,.slip .worth span{font-family:"Geist Mono",monospace;font-size:4.4cqw;color:#6B655B}
+  .slip .worth{display:grid;justify-items:end}.slip .worth b{font-family:"Bodoni Moda",serif;font-weight:700;font-size:7.6cqw;color:#1E1B17}
+  .slip.leg .s-odds b{color:#C8281A}
+  @media (max-width:820px){
+    .top{padding:16px 20px}
+    .scene{grid-template-columns:1fr;gap:28px}
+    h1{font-size:32px}
+  }
+  @media (prefers-reduced-motion: reduce){.box{animation:none}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="/"><img src="../img/logo-mark.png" alt="" width="28" height="28">blind stock</a></header>
+<main>
+  <div class="scene">
+    <div class="stage" id="stage">
+      <img class="box" id="box" src="../img/box-notag.webp" alt="A sealed gift box" width="1536" height="1024">
+      <div class="gtag" aria-hidden="true"><img class="t-img" src="../img/gift-tag.webp" alt="" width="1586" height="992"><div class="t-txt"><p class="line">to <span class="hand" id="t-to">you</span></p><p class="line">from <span class="hand" id="t-from">a friend</span></p></div></div>
+      <div id="result" hidden></div>
+    </div>
+    <div>
+      <h1 id="title">Someone sealed a box for you.</h1>
+      <p class="lead" id="lead">It holds a real slice of a tokenized stock: maybe SPY, maybe NVIDIA, maybe Anthropic. Open it with any wallet; the stock lands in it.</p>
+      <div class="cta" id="cta"><button class="btn btn-primary" id="open"><span>Open it</span><i class="band" aria-hidden="true"></i></button></div>
+      <div class="wallets" id="w-list" hidden></div>
+      <p class="msg" id="msg" role="status" hidden></p>
+      <p class="note">Tokenized stocks on Robinhood Chain. Not available in the US, UK, Canada or Switzerland. Not affiliated with Robinhood or any listed company. <a href="/">What is Blind Stock?</a></p>
+    </div>
+  </div>
+</main>
+<script type="module" src="../js/open.js"></script>
+</body>
+</html>

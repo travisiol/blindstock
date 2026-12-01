@@ -1,0 +1,15 @@
+{
+  "name": "blindstock-keeper",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Blind Stock keeper: opens rounds with a committed seed, reveals it, buys the drawn stock on KyberSwap and delivers it.",
+  "scripts": {
+    "check": "node check-chain.mjs",
+    "keeper": "node keeper.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "viem": "^2.21.54"
+  }
+}

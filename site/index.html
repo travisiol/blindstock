@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("js");setTimeout(()=>{if(!window.gsap)document.documentElement.classList.remove("js")},1200)}</script>
+<title>Blind Stock — a real stock, sealed in a box</title>
+<meta name="description" content="A sealed $10 box that opens on a real slice of a tokenized stock, drawn at random. Open it, or hand it to someone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Caveat:wght@500;600&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,400&display=swap" rel="stylesheet">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Blind Stock — a real stock, sealed in a box">
+<meta property="og:description" content="A sealed $10 box that opens on a real slice of a tokenized stock, drawn at random. Open it, or hand it to someone.">
+<meta property="og:image" content="https://blindstock.fun/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://blindstock.fun/og.jpg">
+<link rel="preload" as="image" href="img/box-marque.webp">
+<link rel="preload" as="image" href="img/stage.webp">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root{
+    --bg:#0C0C0D; --surface:#1A1A1C; --surface-2:#232326; --border:#34343A;
+    --text:#F1F0EC; --muted:#A3A19B;
+    --primary:#F1F0EC; --on-primary:#0C0C0D;
+    --accent:#E0301C; --accent-text:#F04A33;
+    --paper:#F1EEE6; --ink:#0C0C0D; --ink-2:#55524B;
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg)}
+  html.lenis,html.lenis body{height:auto}
+  .lenis.lenis-smooth{scroll-behavior:auto!important}
+  body{background:var(--bg);color:var(--text);font-family:"Inter Tight",system-ui,sans-serif;font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
+  a{color:inherit;text-decoration:none}
+  img{display:block;max-width:100%;height:auto}
+  .mono{font-family:"Geist Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+  .hand{font-family:"Caveat",cursive}
+
+  /* ---------- header ---------- */
+  .top{position:fixed;inset:0 0 auto 0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:20px 40px}
+  .top::before{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 96%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;transition:opacity .3s var(--ease);z-index:-1}
+  .top.scrolled::before{opacity:1}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;letter-spacing:-.02em}
+  .brand img{width:28px;height:28px;border-radius:7px}
+  .nav{display:flex;gap:28px;font-size:15px;color:var(--muted)}
+  .nav a{position:relative;padding:10px 0;transition:color .18s var(--ease)}
+  .nav a:hover{color:var(--text)}
+  .nav a::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:1.5px;background:var(--text);transform:scaleX(0);transform-origin:left;transition:transform .22s var(--ease)}
+  .nav a:hover::after{transform:scaleX(1)}
+
+  /* ---------- boutons : la boîte et son ruban ---------- */
+  .btn{position:relative;display:inline-flex;align-items:center;height:52px;padding:0 18px;border-radius:12px;font-weight:500;font-size:15px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;cursor:pointer;border:0;transition:transform .16s var(--ease)}
+  .btn:active{transform:scale(.97)}
+  .btn > span{position:relative;z-index:1}
+  .btn .band{position:relative;align-self:stretch;width:7px;margin:0 12px;flex:none}
+  .btn .band::before{content:"";position:absolute;inset:0;background:var(--accent);transition:transform .2s var(--ease)}
+  .btn-primary{background:var(--primary);color:var(--on-primary)}
+  .btn-paper{background:var(--surface);color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}
+  .btn-end{padding-right:0}.btn-end .band{margin-right:18px}
+  .btn .price{font-family:"Geist Mono",monospace;font-variant-numeric:tabular-nums}
+  @media (hover:hover){
+    .btn:hover .band::before{transform:scaleX(60)}
+    .btn-primary:hover,.btn-paper:hover{color:#fff}
+    .btn-primary,.btn-paper{transition:transform .16s var(--ease),color .2s var(--ease)}
+  }
+  .btn-quiet{height:40px;padding:0 14px;border-radius:10px;font-size:15px;background:var(--surface-2);color:var(--text);transition:background-color .18s var(--ease)}
+  .btn-quiet:hover{background:var(--border)}
+  :focus-visible{outline:2px solid var(--text);outline-offset:3px;border-radius:12px}
+
+  h1,h2{font-family:"Bodoni Moda",serif;font-weight:700;letter-spacing:-.015em}
+  h2{font-size:48px;line-height:1.02}
+  .kicker{font-size:17px;color:var(--muted);max-width:420px;margin-top:14px}
+  .lead b,.kicker b{font-weight:500;color:var(--text);font-size:15px}
+  .roll{color:var(--accent-text)!important}
+
+  /* ---------- scène 1 : hero → la boîte s'ouvre (épinglée) ---------- */
+  .stage{position:relative;height:100vh;min-height:680px;overflow:hidden}
+  .hero{position:absolute;inset:0;display:grid;grid-template-columns:auto min(46vw,700px);justify-content:center;align-items:center;column-gap:8vw;padding:96px 40px 40px}
+  .split{font-weight:600;letter-spacing:-.065em;line-height:.82;font-size:min(13.2vw,250px);margin-left:-.06em}
+  .split .w{display:block;overflow:hidden;padding:.04em .02em .08em}
+  .split .w i{display:block;font-style:normal}
+  .copy{margin-top:34px;max-width:440px}
+  h1{font-size:32px;line-height:1.12;font-weight:700;letter-spacing:-.01em;margin-bottom:10px;text-wrap:balance}
+  .lead{font-size:17px;color:var(--muted)}
+  .cta{display:flex;gap:8px;margin-top:24px}
+  .legal{font-size:13px;line-height:1.45;color:var(--muted);margin-top:18px;max-width:420px}
+  .box{position:relative;z-index:3;width:100%;will-change:transform}
+  .bigtick{position:absolute;z-index:4;left:0;right:0;top:12vh;text-align:center;font-size:88px;font-weight:500;color:var(--accent-text);opacity:0;pointer-events:none}
+  .steps{position:absolute;z-index:4;left:6vw;top:56%;width:23vw;pointer-events:none}
+  .step{position:absolute;left:0;top:0;width:100%;transform:translateY(-50%);opacity:0}
+  .step h2{font-size:48px}
+  .step p{font-size:17px;color:var(--muted);margin-top:14px}
+
+  /* la fiche de part : du papier, coins coupés comme la boîte, ruban en marque-page */
+  /* la fiche de part : un petit titre d'action (papier graine, cadre guilloche, rosace, tampon encre, ecriture a la main) */
+  .stage-bg{position:absolute;z-index:0;inset:-12% -18% 4% -18%;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 46% 62% at 62% 66%,#000 40%,transparent 82%);mask-image:radial-gradient(ellipse 46% 62% at 62% 66%,#000 40%,transparent 82%)}
+  .stage-bg img{width:100%;height:100%;object-fit:cover;object-position:60% 50%}
+  .stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26vh;background:linear-gradient(to bottom,rgba(12,12,13,0),var(--bg) 85%);z-index:0;pointer-events:none}
+  .hero{z-index:1}
+  .box .shake{position:relative}
+  .box .layer{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0}
+  .rise{position:absolute;left:24%;width:52%;top:-62%;bottom:57%;overflow:hidden;pointer-events:none;display:flex;justify-content:center;align-items:flex-end}
+  .rise{perspective:900px}
+  .rise .slip{width:280px;transform:translateY(110%);flex:none;transform-origin:50% 100%}
+
+  /* fiches de part (v6) : figurines dans la matière de la boîte, le code écrit seulement dans leur zone vide */
+  .slip{position:relative;width:300px;aspect-ratio:1122/1402;container-type:inline-size;color:#24211D;text-align:left}
+  .slip .s-img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .slip .s-txt{position:absolute;left:18.5%;right:19%;top:32%;bottom:15%;display:flex;flex-direction:column;transform:rotate(-.7deg);transform-origin:0 0}
+  .slip .s-cert{font-family:"Bodoni Moda",serif;font-style:italic;font-size:5.4cqw;line-height:1.2;color:#5A544B}
+  .slip .tk{font-family:"Bodoni Moda",serif;font-weight:700;font-size:17cqw;line-height:1;letter-spacing:-.01em;margin-top:2.5cqw;color:#1E1B17}
+  .slip .tks{font-family:"Geist Mono",monospace;font-size:4.4cqw;color:#6B655B;margin-top:1.5cqw}
+  .slip .s-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:3cqw;border-top:1px solid rgba(36,33,29,.16);padding-top:3.4cqw}
+  .slip .s-odds{display:grid;gap:.6cqw}
+  .slip .s-odds b{font-family:"Bodoni Moda",serif;font-style:italic;font-weight:700;font-size:6cqw;line-height:1}
+  .slip .s-odds span,.slip .worth span{font-family:"Geist Mono",monospace;font-size:4.4cqw;color:#6B655B;line-height:1.2}
+  .slip .worth{display:grid;justify-items:end;gap:.6cqw}
+  .slip .worth b{font-family:"Bodoni Moda",serif;font-weight:700;font-size:7.6cqw;line-height:1;color:#1E1B17}
+  .slip.leg .s-odds b,.slip-in .s-odds b{color:#C8281A}
+
+  /* ---------- scène 2 : ce qu'il y a dans la boîte ---------- */
+  .odds{position:relative;padding:4vh 40px 64px;text-align:center;overflow:hidden}
+  .odds > *{position:relative;z-index:1}
+  .scene-bg{position:absolute!important;z-index:0!important;left:-10%;right:-10%;top:8%;bottom:2%;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 46% 48% at 50% 52%,#000 35%,transparent 78%);mask-image:radial-gradient(ellipse 46% 48% at 50% 52%,#000 35%,transparent 78%)}
+  .scene-bg img{width:100%;height:100%;object-fit:cover;object-position:68% 88%}
+  .odds .kicker{margin:14px auto 0}
+  .deck{display:flex;justify-content:center;gap:0;margin-top:64px}
+  .deck .slip+.slip{margin-left:-56px}
+  .deck .slip:nth-child(2){z-index:2}.deck .slip:nth-child(3){z-index:3}
+  .deck .slip{width:310px}
+  .ev{margin-top:44px;font-size:17px;color:var(--muted)}
+  .ev b{color:var(--text);font-weight:500}
+
+  /* ---------- scène 3 : offrir (épinglée) ---------- */
+  .gift{position:relative;height:100vh;min-height:680px;overflow:hidden}
+  .gift-bg{left:0;right:0;margin:0 auto;width:min(100vw,150vh);top:0;bottom:-10%;-webkit-mask-image:radial-gradient(ellipse 55% 65% at 58% 62%,#000 40%,transparent 85%);mask-image:radial-gradient(ellipse 55% 65% at 58% 62%,#000 40%,transparent 85%)}
+  .gift::before,.gift::after{content:"";position:absolute;left:0;right:0;z-index:3;pointer-events:none}
+  .gift::before{top:0;height:12vh;background:linear-gradient(var(--bg),transparent)}
+  .gift::after{bottom:0;height:10vh;background:linear-gradient(transparent,var(--bg) 90%)}
+  .gift-head{position:absolute;z-index:4;left:63vw;top:17vh;width:min(440px,31vw)}
+  .gift-stage{position:absolute;left:0;right:0;margin:0 auto;top:calc((100vh - min(66.67vw,100vh)) / 2 + var(--gdy,0px));aspect-ratio:3/2;width:min(100vw,150vh)}
+  .gift-stage::before,.gift-stage::after{content:"";position:absolute;z-index:3;top:0;bottom:0;width:9%;pointer-events:none}
+  .gift-stage::before{left:-1px;background:linear-gradient(90deg,var(--bg),transparent)}
+  .gift-stage::after{right:-1px;background:linear-gradient(270deg,var(--bg),transparent)}
+  @media (max-aspect-ratio:3/2){.gift-stage::before,.gift-stage::after{display:none}}
+  .gift-stage img{position:absolute;inset:0;width:100%;height:100%}
+  .gift-stage .giftbox{position:absolute;z-index:2;left:17%;top:26%;width:63%;height:auto}
+  .gift-stage .giftbox img{position:static;width:100%;height:auto}
+  .gstring{position:absolute;z-index:4;right:calc(7vw + 246px);top:calc(20vh + 58px);width:16vw;height:2px;background:var(--accent);transform-origin:100% 50%;transform:rotate(-8deg)}
+
+  /* ---------- scène 4 : le tirage prouvable ---------- */
+  .fair{position:relative;display:grid;grid-template-columns:minmax(0,460px) 420px;justify-content:center;column-gap:4vw;align-items:start;padding:16vh 40px 6vh}
+  .fair ul{list-style:none;margin-top:28px;display:grid;gap:12px;font-size:15px;color:var(--muted)}
+  .fair ul b{color:var(--text);font-weight:500}
+  /* le tirage, écrit à l'intérieur du couvercle (figurine), le code écrit dans sa zone vide */
+  .lid{position:relative;width:100%;max-width:420px;aspect-ratio:1122/1402;container-type:inline-size;color:#24211D;margin-top:-4%}
+  .lid .l-img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .lid .l-txt{position:absolute;left:18.5%;right:18.5%;top:29.5%;bottom:13%;display:flex;flex-direction:column;font-family:"Geist Mono",monospace;font-size:max(13px,3.3cqw);line-height:1.55}
+  .lid .l-head{font-family:"Bodoni Moda",serif;font-weight:700;font-size:6cqw;line-height:1.1;margin-bottom:2.4cqw}
+  .lid .lead-dots{display:flex;gap:1.6cqw;color:#24211D}
+  .lid .lead-dots::after{content:"";flex:1;order:1;border-bottom:1px dotted rgba(36,33,29,.35);margin-bottom:1.4cqw}
+  .lid .lead-dots em{order:2;font-style:normal;color:#6B655B}
+  .lid .f{margin:2.6cqw 0;padding:2cqw 3cqw;border:1px solid rgba(36,33,29,.25);border-radius:1.6cqw;color:#1E1B17;line-height:1.5}
+  .lid .row{display:flex;justify-content:space-between;color:#6B655B}
+  .lid .row b{font-weight:500;color:#1E1B17}
+  .lid .row .r{color:#C8281A}
+  .lid .l-foot{margin-top:auto;padding-top:1.8cqw;border-top:1px solid rgba(36,33,29,.16);color:#6B655B}
+
+  /* ---------- scène 5 : phrase mot à mot + FAQ ---------- */
+  .faq{max-width:760px;margin:0 auto;padding:6vh 40px 12vh}
+  .faq h2{font-size:48px;margin-bottom:22px}
+  .faq details{border-top:1px solid var(--border)}
+  .faq details:last-child{border-bottom:1px solid var(--border)}
+  .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 0;font-size:22px;font-weight:500}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary i{position:relative;width:14px;height:14px;flex:none}
+  .faq summary i::before,.faq summary i::after{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:var(--muted);transition:transform .2s var(--ease)}
+  .faq summary i::after{transform:rotate(90deg)}
+  .faq details[open] summary i::after{transform:rotate(0)}
+  .faq details p{color:var(--muted);padding:0 0 22px;max-width:620px}
+
+  /* ---------- fin ---------- */
+  .end{display:grid;justify-items:center;text-align:center;padding:8vh 40px 10vh}
+  .end img{width:min(34vw,460px);margin-bottom:10px;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent 100%);mask-image:radial-gradient(closest-side,#000 62%,transparent 100%)}
+  .end .cta{justify-content:center;margin-top:28px}
+  footer{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:28px 40px 36px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
+  footer .brand{font-size:15px;color:var(--text)}
+  footer .brand img{width:22px;height:22px;border-radius:5px}
+
+
+  /* fenêtres : wallet, cadeau (site statique : rien n'est envoyé) */
+  dialog.sheet{margin:auto;border:0;padding:0;background:transparent;color:var(--text);max-width:min(560px,calc(100vw - 32px));width:100%}
+  dialog.sheet::backdrop{background:rgba(5,5,6,.72);backdrop-filter:blur(6px)}
+  .sheet-in{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px}
+  .sheet h3{font-family:"Bodoni Moda",serif;font-weight:700;font-size:32px;line-height:1.05;margin-bottom:8px}
+  .sheet .sub{color:var(--muted);font-size:15px}
+  .sheet .x{position:absolute;right:14px;top:14px;width:40px;height:40px;border-radius:10px;border:0;background:var(--surface-2);color:var(--text);font-size:22px;line-height:1;cursor:pointer}
+  .wallets{display:grid;gap:8px;margin-top:20px}
+  .wallets button{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 16px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:500 15px "Inter Tight",sans-serif;cursor:pointer;transition:border-color .18s var(--ease)}
+  .wallets button:hover{border-color:var(--muted)}
+  .wallets button span{font:13px "Geist Mono",monospace;color:var(--muted)}
+  .sheet .note{margin-top:16px;font-size:13px;color:var(--muted)}
+  .sheet .soon{margin-top:14px;padding:12px 14px;border-radius:10px;background:rgba(224,48,28,.12);color:#F7B7AE;font-size:15px;display:none}
+  .sheet .soon.on{display:block}
+  .gift-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+  .gift-form label{display:grid;gap:6px;font-size:13px;color:var(--muted)}
+  .gift-form input{height:48px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);padding:0 14px;font:22px "Caveat",cursive}
+  .gift-form input:focus{outline:2px solid var(--text);outline-offset:1px}
+  /* étiquette cadeau (v6) : figurine de la même matière que la boîte, le code écrit dans sa zone vide */
+  .gtag{position:absolute;z-index:5;left:2.5vw;bottom:7vh;width:clamp(270px,21vw,330px);aspect-ratio:1586/992;container-type:inline-size;transform-origin:20% 50%}
+  .gtag .t-img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .gtag .t-txt{position:absolute;left:27%;right:27%;top:27%;bottom:19%;display:flex;flex-direction:column;justify-content:center;gap:1.8cqw}
+  .gtag .line{display:flex;gap:2.6cqw;align-items:baseline;font-family:"Bodoni Moda",serif;font-style:italic;font-size:4.6cqw;color:#6B655B;border-bottom:1px solid rgba(36,33,29,.18);padding-bottom:1cqw}
+  .gtag .line .hand{font-family:"Caveat",cursive;font-style:normal;font-weight:600;font-size:9.5cqw;line-height:1;color:#1E2547}
+  .gtag .copybtn{margin-top:1.6cqw;display:flex;align-items:center;gap:2cqw;font-family:"Geist Mono",monospace;font-size:3.8cqw;color:#6B655B}
+  .gtag .copybtn b{margin-left:auto;font-weight:500;color:#1E1B17;text-decoration:underline;text-underline-offset:.8cqw}
+
+  /* fenêtre wallet (v6) */
+  .w-opt{display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:500 15px "Inter Tight",sans-serif;cursor:pointer;text-decoration:none;transition:border-color .18s var(--ease)}
+  .w-opt:hover{border-color:var(--muted)}
+  .w-opt img,.w-ico{width:28px;height:28px;border-radius:8px;flex:none}
+  .w-ico{background:var(--surface-2)}
+  .w-opt span{margin-left:auto;font:13px "Geist Mono",monospace;color:var(--muted)}
+  .w-none{margin-top:12px;font-size:15px;color:var(--muted)}
+  .acct{display:flex;align-items:center;gap:10px;margin:-4px 48px 18px 0;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--border);font-size:15px}
+  .acct img{border-radius:6px}
+  .acct b{font:500 15px "Geist Mono",monospace}
+  #w-net{font-size:13px;color:#7FD99A}#w-net.bad{color:#F7B7AE}
+  .w-link{margin-left:auto;background:none;border:0;color:var(--muted);font:13px "Inter Tight",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:40px}
+  .w-switch{width:100%;justify-content:center;margin-bottom:16px}
+  .qty{display:flex;align-items:center;gap:6px;margin-top:20px}
+  .qty button{width:44px;height:44px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:22px;cursor:pointer}
+  .qty output{min-width:40px;text-align:center;font:500 22px "Geist Mono",monospace}
+  .qty span{margin-left:auto;font:13px "Geist Mono",monospace;color:var(--muted)}
+  .w-msg{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--surface-2);color:var(--text);font-size:15px}
+  .w-msg.bad{background:rgba(224,48,28,.12);color:#F7B7AE}
+  .w-shake{display:flex;justify-content:center;margin:12px 0}
+  .w-shake img{width:min(320px,70%);animation:wshake 1.6s var(--ease) infinite}
+  @keyframes wshake{0%,60%,100%{transform:rotate(0)}66%{transform:rotate(3deg)}72%{transform:rotate(-3deg)}78%{transform:rotate(2deg)}84%{transform:rotate(-1deg)}}
+  @media (prefers-reduced-motion: reduce){.w-shake img{animation:none}}
+  .w-result{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:8px}
+  #w-wait:has(.w-result:not(:empty)) .w-shake{display:none}
+  .w-result .slip{width:min(230px,calc(50% - 6px))}
+  .w-after{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .g-done{margin-top:18px;display:grid;gap:8px}
+  .g-done label{font-size:13px;color:var(--muted)}
+  .g-row{display:flex;gap:8px}
+  .g-row input{flex:1;min-width:0;height:52px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);padding:0 14px;font:13px "Geist Mono",monospace}
+  .gift-preview{display:flex;justify-content:center;margin:22px 0 4px}
+  .gift-preview .gtag{position:relative;left:auto;bottom:auto;transform:rotate(-3deg)}
+  .sheet .cta{margin-top:18px}
+
+  [hidden]{display:none!important}
+  .mobile-only{display:none}
+  @media (prefers-reduced-motion: reduce) and (min-width: 821px){
+    .steps,.bigtick{display:none}
+    .how-m.mobile-only{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;max-width:1200px;margin:0 auto;padding:40px 40px 80px}
+    .how-m .step-m h2{font-size:32px}.how-m .step-m > p{color:var(--muted);margin-top:8px}
+    .how-m .step-m img{max-width:100%}.how-m .slip{width:62%;margin:-40% auto 0;position:relative}
+  }
+
+  /* ---------- mobile ---------- */
+  @media (max-width:820px){
+    .top{padding:16px 20px}.nav{display:none}
+    .stage{height:auto;min-height:0;overflow:visible}
+    .hero{position:relative;inset:auto;grid-template-columns:1fr;padding:100px 20px 28px;column-gap:0}
+    .left{display:contents}
+    .split{order:1;font-size:27vw}.box{order:2;width:calc(100% + 40px);margin:0 -20px}.copy{order:3}
+    h1{font-size:32px}
+    .cta{flex-direction:column}
+    .btn{justify-content:center}
+    .bigtick,.steps,.stage-bg,.box .layer,.rise{display:none}
+    .mobile-only{display:block}
+    .how-m{padding:30px 20px}
+    .how-m .step-m{padding:22px 0;border-top:1px solid var(--border)}
+    .how-m .step-m h2{font-size:32px}
+    .how-m .step-m > p{color:var(--muted);margin-top:8px}
+    .how-m .slip{width:62%;margin:-44vw auto 0;position:relative;transform:rotate(3deg)}
+    .how-m .open-m{width:100%;margin-top:30px}
+    h2{font-size:32px}
+    .odds{padding:60px 20px}
+    .deck{flex-direction:column;align-items:center;gap:18px;margin-top:36px}
+    .gift{height:auto;min-height:0;padding:60px 0 0;overflow:hidden}
+    .gift-head{position:static;width:auto;padding:0 20px}
+    .gift-stage{position:relative;top:auto;bottom:auto;width:150vw;margin:20px 0 0 -25vw}
+    .gtag{position:relative;left:auto;bottom:auto;width:min(360px,88vw);margin:-6vw auto 30px}
+    .gstring{display:none}
+    .scene-bg{display:none}
+    .deck .slip:nth-child(n){transform:none}
+    .deck .slip+.slip{margin-left:0}
+    .fair{grid-template-columns:1fr;row-gap:36px;padding:70px 20px}
+    .fair .receipt-wrap{width:100%}.lid{max-width:none;margin:0 auto}
+    .faq{padding:30px 20px 60px}
+    .end img{width:70vw}
+    .end .cta{width:100%}
+    footer{padding:24px 20px}
+  }
+  @media (prefers-reduced-motion:reduce){.btn,.btn .band::before{transition:opacity .2s,color .2s,background-color .2s!important}.btn:active{transform:none}}
+  html.js .split .w i{visibility:hidden} html.js .stage .box{opacity:0}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#top" aria-label="Blind Stock home"><img src="img/logo-mark.png" alt="" width="28" height="28">blind stock</a>
+  <nav class="nav" aria-label="Main">
+    <a href="#how">How it works</a><a href="#odds">Odds</a><a href="#gift">Gift a box</a><a href="#faq">FAQ</a>
+  </nav>
+  <button class="btn btn-quiet"><span>Connect wallet</span></button>
+</header>
+
+<main id="top">
+  <!-- SCÈNE 1 : hero, puis la boîte vient au centre et s'ouvre (épinglée, desktop) -->
+  <section class="stage" id="how" aria-labelledby="h1">
+    <div class="stage-bg" aria-hidden="true"><img src="img/stage.webp" alt="" width="1672" height="941"></div>
+    <div class="hero">
+      <div class="left">
+        <div class="split" aria-hidden="true"><span class="w"><i>blind</i></span><span class="w"><i>stock</i></span></div>
+        <div class="copy">
+          <h1 id="h1">A real stock, sealed in a box.</h1>
+          <p class="lead">$10 opens a real slice of <b class="mono roll">SPY</b>. 1 in 100 opens <b class="mono">ANT</b> or <b class="mono">SPCX</b>. Keep it, or gift it.</p>
+          <div class="cta">
+            <a class="btn btn-primary" href="#buy"><span>Open a box</span><i class="band" aria-hidden="true"></i><span class="price">$10</span></a>
+            <a class="btn btn-paper btn-end" href="#gift"><span>Send it as a gift</span><i class="band" aria-hidden="true"></i></a>
+          </div>
+          <p class="legal">Tokenized stocks on Robinhood Chain. Not available in the US, UK, Canada or Switzerland. Not affiliated with Robinhood or any listed company.</p>
+        </div>
+      </div>
+      <div class="box"><div class="shake">
+        <img class="b-closed" src="img/box-marque.webp" alt="A sealed Blind Stock box tied with a red ribbon, with a gift tag reading To: you" width="1536" height="1024">
+        <img class="layer b-base" src="img/box-base.webp" alt="" width="1536" height="1024">
+        <img class="layer b-open" src="img/box-open.webp" alt="" width="1536" height="1024">
+        <div class="rise" aria-hidden="true"><div class="slip slip-in"><img class="s-img" src="img/slip-legendary.webp" alt="" width="1122" height="1402" decoding="async"><div class="s-txt"><p class="s-cert">A real slice of</p><p class="tk">ANT</p><p class="tks">stock token</p><div class="s-foot"><p class="s-odds"><b>Legendary</b><span>1 in 100</span></p><p class="worth"><span>worth today</span><b>$100.00</b></p></div></div></div></div>
+        <img class="layer b-lid" src="img/box-lid.webp" alt="" width="1536" height="1024">
+      </div></div>
+    </div>
+
+    <p class="bigtick mono" aria-hidden="true">SPY</p>
+    <div class="steps">
+      <div class="step"><h2>Pay. It's sealed.</h2><p>Your box is locked to a draw nobody can see yet, not even us.</p></div>
+      <div class="step"><h2>Shake it.</h2><p>The draw lands on one stock: common, rare or legendary.</p></div>
+      <div class="step"><h2>It lands in your wallet.</h2><p>The stock is bought on-chain and sent to you. Keep it, sell it, or send it on.</p></div>
+    </div>
+  </section>
+
+  <!-- version mobile de la scène 1 (pas d'épinglage sur téléphone) -->
+  <section class="how-m mobile-only" aria-label="How it works">
+    <div class="step-m"><h2>Pay. It's sealed.</h2><p>Your box is locked to a draw nobody can see yet, not even us.</p></div>
+    <div class="step-m"><h2>Shake it.</h2><p>The draw lands on one stock: common, rare or legendary.</p></div>
+    <div class="step-m"><h2>It lands in your wallet.</h2><p>The stock is bought on-chain and sent to you. Keep it, sell it, or send it on.</p>
+      <img class="open-m" src="img/box-open.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">
+      <div class="slip leg"><img class="s-img" src="img/slip-legendary.webp" alt="" width="1122" height="1402" loading="lazy" decoding="async"><div class="s-txt"><p class="s-cert">A real slice of</p><p class="tk">ANT</p><p class="tks">stock token</p><div class="s-foot"><p class="s-odds"><b>Legendary</b><span>1 in 100</span></p><p class="worth"><span>worth today</span><b>$100.00</b></p></div></div></div>
+    </div>
+  </section>
+
+  <!-- SCÈNE 2 : les trois fiches -->
+  <section class="odds" id="odds" aria-labelledby="h-odds">
+    <div class="scene-bg" aria-hidden="true"><img src="img/stage.webp" alt="" width="1672" height="941" loading="lazy" decoding="async"></div>
+    <h2 id="h-odds">What's inside.</h2>
+    <p class="kicker">Every box holds one of three slips. The odds are written in the contract.</p>
+    <div class="deck">
+      <article class="slip"><img class="s-img" src="img/slip-common.webp" alt="" width="1122" height="1402" loading="lazy" decoding="async"><div class="s-txt"><p class="s-cert">A real slice of</p><p class="tk">SPY</p><p class="tks">S&amp;P 500 tracker</p><div class="s-foot"><p class="s-odds"><b>Common</b><span>77 in 100</span></p><p class="worth"><span>worth</span><b class="count" data-to="6.30">$6.30</b></p></div></div></article>
+      <article class="slip"><img class="s-img" src="img/slip-rare.webp" alt="" width="1122" height="1402" loading="lazy" decoding="async"><div class="s-txt"><p class="s-cert">A real slice of</p><p class="tk">NVDA</p><p class="tks">or COIN</p><div class="s-foot"><p class="s-odds"><b>Rare</b><span>22 in 100</span></p><p class="worth"><span>worth</span><b class="count" data-to="15.00">$15.00</b></p></div></div></article>
+      <article class="slip leg"><img class="s-img" src="img/slip-legendary.webp" alt="" width="1122" height="1402" loading="lazy" decoding="async"><div class="s-txt"><p class="s-cert">A real slice of</p><p class="tk">ANT</p><p class="tks">or SPCX</p><div class="s-foot"><p class="s-odds"><b>Legendary</b><span>1 in 100</span></p><p class="worth"><span>worth</span><b class="count" data-to="100.00">$100.00</b></p></div></div></article>
+    </div>
+    <p class="ev">An average box holds <b class="mono">$9.15</b> of stock for <b class="mono">$10</b>.</p>
+  </section>
+
+  <!-- SCÈNE 3 : offrir (épinglée, desktop) -->
+  <section class="gift" id="gift" aria-labelledby="h-gift">
+    <div class="gift-head">
+      <h2 id="h-gift">Hand it over.</h2>
+      <p class="kicker">Send a sealed box with one link. They open it with any wallet, and the stock lands with them.</p>
+      <div class="cta"><a class="btn btn-primary" href="#gift"><span>Gift a box</span><i class="band" aria-hidden="true"></i><span class="price">$10</span></a></div>
+    </div>
+    <div class="scene-bg gift-bg" aria-hidden="true"><img src="img/stage.webp" alt="" width="1672" height="941" loading="lazy" decoding="async"></div>
+    <div class="gift-stage">
+      <img class="gifthands" src="img/hands-dark.webp" alt="One hand passing a sealed box to another" width="1536" height="1024" loading="lazy" decoding="async">
+      <div class="giftbox"><img src="img/box-notag.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></div>
+    </div>
+    <div class="gtag"><img class="t-img" src="img/gift-tag.webp" alt="" width="1586" height="992" loading="lazy" decoding="async"><div class="t-txt">
+      <p class="line">to <span class="hand">Sam</span></p>
+      <p class="line">from <span class="hand">me, x</span></p>
+      <p class="copybtn"><span>sealed link</span><b>Copy</b></p></div>
+    </div>
+  </section>
+
+  <!-- SCÈNE 4 : le reçu du tirage -->
+  <section class="fair" id="fair" aria-labelledby="h-fair">
+    <div>
+      <h2 id="h-fair">Nobody picks the draw.</h2>
+      <p class="kicker">Not you, not us. The seed is posted before you pay and revealed after, so anyone can recompute every box.</p>
+      <ul>
+        <li><b>Public:</b> the box contract, the vault of stock, every draw.</li>
+        <li><b>Blocked:</b> buying and opening links from the US, UK, Canada and Switzerland.</li>
+        <li><b>Shown:</b> the swap that buys your stock, with its transaction.</li>
+      </ul>
+    </div>
+    <div class="receipt-wrap">
+      <div class="lid" role="img" aria-label="How a box is drawn: the seed hash is posted before you pay, the box id is set when you pay, the seed is revealed after. roll = keccak256(seed, box id) mod 10,000. 0000 to 7699 is common, 7700 to 9899 is rare, 9900 to 9999 is legendary. Anyone can recompute it.">
+        <img class="l-img" src="img/lid-inside.webp" alt="" width="1122" height="1402" loading="lazy" decoding="async">
+        <div class="l-txt" aria-hidden="true">
+          <p class="l-head">How a box is drawn</p>
+          <p class="lead-dots">Seed hash<em>before you pay</em></p>
+          <p class="lead-dots">Box id<em>when you pay</em></p>
+          <p class="lead-dots">Seed<em>revealed after</em></p>
+          <p class="f">roll = keccak256(seed, box id) mod 10,000</p>
+          <p class="row"><span>0000 – 7699</span><b>Common</b></p>
+          <p class="row"><span>7700 – 9899</span><b>Rare</b></p>
+          <p class="row"><span>9900 – 9999</span><b class="r">Legendary</b></p>
+          <p class="l-foot">Anyone can recompute it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCÈNE 5 : FAQ -->
+
+  <section class="faq" id="faq" aria-labelledby="h-faq">
+    <h2 id="h-faq">Questions</h2>
+    <details><summary>Are these real stocks?<i></i></summary><p>They are stock tokens issued by Robinhood on Robinhood Chain: tokens that track a company's share price, held in your own wallet. They are not shares and don't give shareholder rights.</p></details>
+    <details><summary>Where can I use Blind Stock?<i></i></summary><p>Stock tokens are not available in the US, UK, Canada or Switzerland. Buying a box and opening a gift link are both blocked there.</p></details>
+    <details><summary>Can I lose money?<i></i></summary><p>Yes. Most boxes hold less than $10 of stock, a few hold much more. The average box holds $9.15 of stock.</p></details>
+    <details><summary>What does the person I gift receive?<i></i></summary><p>A sealed box behind a link. They open it with any wallet and keep the stock inside.</p></details>
+    <details><summary>How is the stock bought?<i></i></summary><p>When your box opens, the stock is bought on-chain and sent to your wallet. The transaction is shown on your slip.</p></details>
+  </section>
+
+  <section class="end" aria-labelledby="h-end">
+    <img class="end-box" src="img/box-top-velvet.webp" alt="" width="1000" height="1000" loading="lazy" decoding="async">
+    <h2 id="h-end">Your turn.</h2>
+    <div class="cta">
+      <a class="btn btn-primary" href="#buy"><span>Open a box</span><i class="band" aria-hidden="true"></i><span class="price">$10</span></a>
+      <a class="btn btn-paper btn-end" href="#gift"><span>Send it as a gift</span><i class="band" aria-hidden="true"></i></a>
+    </div>
+  </section>
+</main>
+
+<dialog class="sheet" id="dlg-wallet" aria-labelledby="dw-t">
+  <div class="sheet-in">
+    <button class="x" data-close aria-label="Close">×</button>
+
+    <div class="w-step" data-step="pick">
+      <h3 id="dw-t">Connect a wallet</h3>
+      <p class="sub">You pay from your own wallet and the stock lands in it. Boxes are paid in USDG on Robinhood Chain.</p>
+      <div class="wallets" id="w-list" aria-live="polite"></div>
+      <p class="w-none" id="w-none" hidden>No wallet found in this browser. Install one, or open this page inside your wallet app&rsquo;s browser.</p>
+      <p class="note">Not available in the US, UK, Canada or Switzerland.</p>
+    </div>
+
+    <div class="w-step" data-step="buy" hidden>
+      <div class="acct"><img id="w-icon" alt="" width="22" height="22" hidden><b id="w-addr"></b><span id="w-net"></span><button type="button" class="w-link" id="w-out">Disconnect</button></div>
+      <button type="button" class="btn btn-paper w-switch" id="w-switch" hidden><span>Switch to Robinhood Chain</span></button>
+      <h3>Open a box</h3>
+      <p class="sub">Each box holds one slice of a stock: 77 in 100 common, 22 in 100 rare, 1 in 100 legendary. The draw happens a minute or two after you pay.</p>
+      <div class="qty" role="group" aria-label="Number of boxes">
+        <button type="button" id="q-minus" aria-label="One box less">−</button><output id="q-n" aria-live="polite">1</output><button type="button" id="q-plus" aria-label="One box more">+</button>
+        <span id="w-bal"></span>
+      </div>
+      <div class="cta"><button type="button" class="btn btn-primary" id="w-pay"><span>Open a box</span><i class="band" aria-hidden="true"></i><span class="price">$10</span></button></div>
+      <p class="note">By paying you confirm you are not in the US, UK, Canada or Switzerland. Not affiliated with Robinhood or any listed company.</p>
+    </div>
+
+    <div class="w-step" data-step="wait" id="w-wait" hidden>
+      <h3>Sealed.</h3>
+      <p class="sub"><b class="w-ids"></b> · <span class="w-state" aria-live="polite">Waiting for the draw…</span></p>
+      <div class="w-shake" aria-hidden="true"><img src="img/box-marque.webp" alt="" width="1536" height="1024"></div>
+      <div class="w-result" id="w-result"></div>
+      <div class="w-after" id="w-after" hidden><a class="btn btn-primary" id="w-share" href="#" target="_blank" rel="noopener"><span>Share on X</span><i class="band" aria-hidden="true"></i></a><button type="button" class="btn btn-paper" id="w-again"><span>Open another</span></button></div>
+    </div>
+
+    <p class="w-msg" id="w-msg" role="status" hidden></p>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="dlg-gift" aria-labelledby="dg-t">
+  <div class="sheet-in">
+    <button class="x" data-close aria-label="Close">×</button>
+    <h3 id="dg-t">Write the tag</h3>
+    <p class="sub">The box stays sealed. They open it from the link, with any wallet.</p>
+    <div class="gift-form">
+      <label>to<input id="g-to" maxlength="14" value="Sam" autocomplete="off"></label>
+      <label>from<input id="g-from" maxlength="14" value="me, x" autocomplete="off"></label>
+    </div>
+    <div class="gift-preview">
+      <div class="gtag" aria-hidden="true"><img class="t-img" src="img/gift-tag.webp" alt="" width="1586" height="992" decoding="async"><div class="t-txt">
+        <p class="line">to <span class="hand" id="gp-to">Sam</span></p>
+        <p class="line">from <span class="hand" id="gp-from">me, x</span></p>
+        <p class="copybtn"><span>sealed link</span><b>Copy</b></p></div>
+      </div>
+    </div>
+    <div class="cta"><button type="button" class="btn btn-primary" id="g-seal"><span>Seal the box</span><i class="band" aria-hidden="true"></i><span class="price">$10</span></button></div>
+    <p class="w-msg" id="g-msg" role="status" hidden></p>
+    <div class="g-done" id="g-done" hidden><label for="g-link">The gift link</label><div class="g-row"><input id="g-link" readonly><button type="button" class="btn btn-paper" id="g-copy"><span>Copy</span></button></div><p class="note">Anyone with this link can open the box. Send it only to the person you are gifting. If nobody opens it in 60 days, the box comes back to you.</p></div>
+  </div>
+</dialog>
+
+<footer>
+  <a class="brand" href="#top"><img src="img/logo-mark.png" alt="" width="22" height="22">blind stock</a>
+  <span>Tokenized stocks on Robinhood Chain. Not available in the US, UK, Canada or Switzerland.</span>
+  <span>Not affiliated with Robinhood or any listed company.</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+  const hdr=document.querySelector('.top');
+  const onScroll=()=>hdr.classList.toggle('scrolled',scrollY>40); addEventListener('scroll',onScroll,{passive:true}); onScroll();
+
+  // boutons : ils ouvrent une vraie fenêtre (le site est encore statique, rien n'est envoyé)
+  const dW=document.getElementById('dlg-wallet'), dG=document.getElementById('dlg-gift');
+  const open=(d)=>{ d.querySelectorAll('.soon').forEach(x=>x.classList.remove('on')); d.showModal(); };
+  document.querySelectorAll('.btn[href="#gift"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault(); open(dG);}));
+  document.querySelectorAll('dialog [data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
+  document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{ if(e.target===d) d.close(); }));
+  document.querySelectorAll('[data-soon]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').querySelector('.soon').classList.add('on')));
+  const bind=(i,o)=>{ const el=document.getElementById(i), out=document.getElementById(o); el.addEventListener('input',()=>out.textContent=el.value||'…'); };
+  bind('g-to','gp-to'); bind('g-from','gp-from');
+
+  // scène cadeau : le texte ne touche jamais la boîte, à aucune largeur (la boîte passe sous le texte en début de trajet)
+  (function(){
+    const sec=document.querySelector('.gift'), stage=document.querySelector('.gift-stage'), gb=document.querySelector('.giftbox'), img=gb.querySelector('img'), head=document.querySelector('.gift-head');
+    const N=64; let tops=null;
+    const sample=()=>{ const c=document.createElement('canvas'); c.width=N; c.height=128; const x=c.getContext('2d'); x.drawImage(img,0,0,N,128); const d=x.getImageData(0,0,N,128).data; tops=[];
+      for(let i=0;i<N;i++){ let t=1; for(let j=0;j<128;j++){ if(d[(j*N+i)*4+3]>128){ t=j/128; break; } } tops.push(t); } };
+    const fit=()=>{
+      if(!tops) return; head.style.top=''; sec.style.setProperty('--gdy','0px');
+      if(innerWidth<821) return;
+      const GAP=36, NAV=84;
+      const minY=()=>{ let m=1e9; const L=head.offsetLeft-GAP, Rr=head.offsetLeft+head.offsetWidth+GAP, w=gb.offsetWidth, h=gb.offsetHeight;
+        for(const [xp,yp] of [[-15,-19],[5,7]]) for(let i=0;i<N;i++){ if(tops[i]>=1) continue;
+          const X=stage.offsetLeft+gb.offsetLeft+xp/100*w+(i+.5)/N*w; if(X<L||X>Rr) continue;
+          m=Math.min(m, stage.offsetTop+gb.offsetTop+yp/100*h+tops[i]*h); }
+        return m; };
+      let need=head.offsetTop+head.offsetHeight+GAP-minY();
+      if(need>0){ const up=Math.min(need, head.offsetTop-NAV); if(up>0){ head.style.top=(head.offsetTop-up)+'px'; need-=up; } }
+      if(need>0) sec.style.setProperty('--gdy',Math.ceil(need)+'px');
+    };
+    const go=()=>{ try{ sample(); fit(); }catch(e){} };
+    if(img.complete && img.naturalWidth) go(); else img.addEventListener('load',go,{once:true});
+    addEventListener('resize',()=>{ fit(); });
+  })();
+
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const T=['SPY','NVDA','COIN','SPY','NVDA','SPCX','COIN','ANT'];
+
+  // ticker qui roule comme une machine à sous, puis se pose au hasard
+  const roll=document.querySelector('.roll');
+  const spin=(n=14)=>{ if(reduce) return; let k=0; const step=()=>{ roll.textContent=T[(Math.random()*T.length)|0]; if(++k<n) setTimeout(step,40+k*k*2.2); }; step(); };
+  setTimeout(()=>spin(),500);
+
+  if(window.gsap && !reduce){
+    gsap.registerPlugin(ScrollTrigger);
+    if(window.Lenis){ const lenis=new Lenis({lerp:.12}); lenis.on('scroll',ScrollTrigger.update); gsap.ticker.add(t=>lenis.raf(t*1000)); gsap.ticker.lagSmoothing(0); window.__lenis=lenis; }
+
+    // arrivée : titre, phrase et boutons visibles dès 0 ms ; les deux mots montent, la boîte se pose
+    gsap.set('.split .w i',{yPercent:110,visibility:'visible'});
+    gsap.set('.stage .box',{opacity:0});
+    gsap.set('.stage .shake',{y:24,rotation:-4});
+    gsap.timeline({defaults:{ease:'expo.out'}})
+      .to('.split .w i',{yPercent:0,duration:.9,stagger:.06})
+      .to('.stage .box',{opacity:1,duration:1.1},.15)
+      .to('.stage .shake',{y:0,rotation:0,duration:1.1},.15);
+
+    // survol : on secoue la boîte comme un cadeau qu'on essaie de deviner (calque intérieur, pour ne pas gêner le scroll)
+    const bx=document.querySelector('.stage .shake');
+    if(matchMedia('(hover:hover)').matches){ let busy=false;
+      bx.addEventListener('mouseenter',()=>{ if(busy) return; busy=true;
+        gsap.timeline({onComplete:()=>busy=false}).to(bx,{rotation:3,duration:.07}).to(bx,{rotation:-3,duration:.1}).to(bx,{rotation:2,duration:.09}).to(bx,{rotation:-1.5,duration:.08}).to(bx,{rotation:0,duration:.06});
+        spin(10); });
+    }
+
+    const mm=gsap.matchMedia();
+    mm.add('(min-width: 821px)',()=>{
+      // SCÈNE 1 : les mots sortent vers la gauche, la boîte vient au centre, puis les trois temps
+      const box=document.querySelector('.stage .box');
+      const toCenter=()=>{ gsap.set(box,{x:0,y:0,scale:1}); const r=box.getBoundingClientRect(); return {x:innerWidth*.54-(r.left+r.width/2), y:innerHeight*.56-(r.top+r.height/2)}; };
+      let c={x:0,y:0};
+      const big=document.querySelector('.bigtick');
+      const steps=gsap.utils.toArray('.step');
+      const tl=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:'.stage',start:'top top',end:'+=320%',pin:true,scrub:.8,invalidateOnRefresh:true,onRefreshInit:()=>{c=toCenter();}}});
+      tl.to('.split .w:first-child',{x:-260,opacity:0,duration:.16},0)
+        .to('.split .w:last-child',{x:-180,opacity:0,duration:.16},.02)
+        .to('.copy',{x:-120,opacity:0,duration:.14},.03)
+        .to(box,{x:()=>c.x,y:()=>c.y,scale:.86,duration:.2,ease:'power2.inOut'},.04)
+        .to('.stage-bg',{x:()=>c.x,duration:.2,ease:'power2.inOut'},.04)
+        // temps 1 : payé, scellé
+        .fromTo(steps[0],{opacity:0,y:24},{opacity:1,y:0,duration:.06,immediateRender:false},.22)
+        .to(steps[0],{opacity:0,y:-24,duration:.05},.38)
+        // temps 2 : le tirage (la boîte tremble, le ticker roule au-dessus, une lueur rouge)
+        .fromTo(steps[1],{opacity:0,y:24},{opacity:1,y:0,duration:.06,immediateRender:false},.42)
+        .to(big,{opacity:1,duration:.05},.44)
+        .to(box,{keyframes:{rotation:[0,-2.5,2.5,-2,2,-1,1,0]},duration:.18},.44)
+        .to(['.b-base','.b-lid'],{opacity:1,duration:.03},.47).to('.b-closed',{opacity:0,duration:.03},.48)
+        .to({},{duration:.16,onUpdate(){ const p=this.progress(); big.textContent=p>=.98?'ANT':T[Math.floor(p*30)%T.length]; }},.44)
+        .to(steps[1],{opacity:0,y:-24,duration:.05},.62)
+        // temps 3 : la fiche sort de la boîte et se pose à droite
+        .fromTo(steps[2],{opacity:0,y:24},{opacity:1,y:0,duration:.06,immediateRender:false},.66)
+        .to(big,{opacity:0,duration:.05},.66)
+        .to('.b-lid',{yPercent:-46,xPercent:10,rotation:9,duration:.1,ease:'power2.out'},.64)
+        .to('.b-lid',{opacity:0,duration:.05},.71)
+        .to('.b-open',{opacity:1,duration:.04},.67)
+        .fromTo('.rise .slip',{rotationX:14,rotationY:-10},{rotationX:6,rotationY:-8,duration:.16,immediateRender:false},.72)
+        .to('.rise .slip',{y:'-8%',duration:.16,ease:'power2.out'},.72)
+        .to({},{duration:.12},.88);
+
+      // SCÈNE 3 : la boîte passe de la main qui donne à la main qui reçoit, puis l'étiquette se pose
+      const g=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:'.gift',start:'top top',end:'+=180%',pin:true,scrub:.8}});
+      gsap.set('.giftbox',{xPercent:-15,yPercent:-19,rotation:-3}); gsap.set('.gift .gtag',{opacity:0,rotation:-14,y:-30}); gsap.set('.gift-head',{opacity:0,y:18});
+      gsap.fromTo('.gift-stage',{opacity:0,y:60},{opacity:1,y:0,ease:'power2.out',scrollTrigger:{trigger:'.gift',start:'top 90%',end:'top 10%',scrub:.8}});
+      g.to('.gift-head',{opacity:1,y:0,duration:.14,ease:'power2.out'},.04)
+       .to('.giftbox',{xPercent:5,yPercent:7,rotation:1,duration:.5,ease:'power1.inOut'},.2)
+       .to('.gift .gtag',{opacity:1,rotation:0,y:0,duration:.18,ease:'back.out(1.6)'},.66)
+       .to({},{duration:.15},.85);
+    });
+
+    // SCÈNE 2 : les fiches arrivent en éventail et les chiffres se remplacent
+    gsap.fromTo('.deck .slip',{y:160,rotation:i=>[-14,0,14][i],opacity:0},{y:i=>[20,0,20][i],rotation:i=>[-6,0,6][i],opacity:1,stagger:.12,ease:'power3.out',scrollTrigger:{trigger:'.deck',start:'top 90%',end:'top 50%',scrub:.8}});
+    document.querySelectorAll('.count').forEach(el=>{ const to=parseFloat(el.dataset.to); const o={v:0};
+      ScrollTrigger.create({trigger:el,start:'top 85%',once:true,onEnter:()=>gsap.fromTo(o,{v:0},{v:to,duration:1.2,ease:'power2.out',onUpdate:()=>el.textContent='$'+o.v.toFixed(2)})}); });
+
+    // SCÈNE 4 : le reçu se déroule
+    gsap.fromTo('.receipt-wrap',{y:90,rotation:4,opacity:0},{y:0,rotation:0,opacity:1,ease:'power2.out',scrollTrigger:{trigger:'.receipt-wrap',start:'top 80%',end:'top 25%',scrub:.6}});
+
+    // chaque texte qui entre a une apparition légère (montée + fondu, un à un)
+    const txt=gsap.utils.toArray('.odds h2,.odds .kicker,.odds .ev,.fair h2,.fair .kicker,.fair li,.faq h2,.faq details,.end h2,.end .cta,.how-m .step-m h2,.how-m .step-m p');
+    if(matchMedia('(max-width: 820px)').matches) txt.push(...gsap.utils.toArray('.gift-head h2,.gift-head p,.gift-head .btn'));
+    gsap.set(txt,{opacity:0,y:22});
+    ScrollTrigger.batch(txt,{start:'top 88%',once:true,onEnter:b=>gsap.to(b,{opacity:1,y:0,duration:.7,ease:'power3.out',stagger:.08,overwrite:true})});
+
+  }
+</script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

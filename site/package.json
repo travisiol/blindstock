@@ -1,0 +1,7 @@
+{
+  "name": "blindstock-site",
+  "private": true,
+  "type": "module",
+  "description": "Blind Stock site (static) + two Vercel functions: /api/geo and /api/claim.",
+  "dependencies": { "viem": "2.21.54" }
+}
