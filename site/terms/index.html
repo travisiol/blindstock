@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terms — Blind Stock</title>
+<meta name="description" content="The terms of Blind Stock: who can open a box, how the draw works, refunds, gifts and risks.">
+<link rel="icon" href="../favicon-32.png" sizes="32x32">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Geist+Mono:wght@400&family=Bodoni+Moda:opsz,wght@6..96,700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0C0C0D;--surface:#1A1A1C;--border:#34343A;--text:#F1F0EC;--muted:#A3A19B;--accent:#E0301C}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--text);font:400 17px/1.65 "Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-underline-offset:3px}
+  .top{display:flex;align-items:center;justify-content:space-between;padding:20px 32px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:-.02em;text-decoration:none}
+  .brand img{width:28px;height:28px;border-radius:7px}
+  main{max-width:720px;margin:0 auto;padding:40px 24px 100px}
+  h1{font-family:"Bodoni Moda",serif;font-weight:700;font-size:56px;line-height:1;letter-spacing:-.015em}
+  .date{margin-top:14px;font:13px "Geist Mono",monospace;color:var(--muted)}
+  .short{margin-top:32px;padding:20px 22px;border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:12px;background:var(--surface)}
+  .short p+p{margin-top:8px}
+  h2{margin-top:44px;font-size:20px;font-weight:600;letter-spacing:-.01em}
+  h2 span{font:13px "Geist Mono",monospace;color:var(--muted);margin-right:10px}
+  main p,main li{color:#D9D7D1}
+  main section p{margin-top:12px}
+  ul{margin-top:12px;padding-left:20px;display:grid;gap:6px}
+  code{font:14px "Geist Mono",monospace;color:var(--text)}
+  table{margin-top:14px;width:100%;border-collapse:collapse;font-size:15px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border)}
+  th{font-weight:500;color:var(--muted)}
+  footer{max-width:720px;margin:0 auto;padding:0 24px 48px;color:var(--muted);font-size:13px}
+  @media (max-width:640px){.top{padding:16px 20px}h1{font-size:40px}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="/"><img src="../img/logo-mark.png" alt="" width="28" height="28">blind stock</a></header>
+<main>
+  <h1>Terms</h1>
+  <p class="date">Last updated: 1 December 2026</p>
+
+  <div class="short">
+    <p><b>In short.</b> A box costs 10 USDG and opens on a slice of one tokenized stock, drawn at random. On average a box is worth less than its price: about $9.15 for $10. You can get a $6.30 slice far more often than a $100 one.</p>
+    <p>Not available in the US, the UK, Canada or Switzerland. Not investment advice. Not affiliated with Robinhood or any listed company.</p>
+  </div>
+
+  <section>
+    <h2><span>01</span>What Blind Stock is</h2>
+    <p>Blind Stock is a website and a smart contract on Robinhood Chain. You pay for a sealed box in USDG. Once the draw is done, the contract sends you a slice of one tokenized stock (a "Stock Token") worth the dollar value of the tier you drew.</p>
+    <p>Blind Stock does not issue Stock Tokens. They are issued by a third party, which sets their rights and restrictions. Owning a Stock Token is not the same as owning the share it tracks: read its issuer's terms. Blind Stock is not affiliated with, endorsed by or sponsored by Robinhood, or by any company whose stock can be drawn.</p>
+  </section>
+
+  <section>
+    <h2><span>02</span>Who can use it</h2>
+    <ul>
+      <li>You must be of legal age where you live, and at least 18.</li>
+      <li>You must not be a resident of, or located in, the United States, the United Kingdom, Canada or Switzerland, or any place where buying a box, a gift or a Stock Token is not allowed. This also applies to the person who opens a gift.</li>
+      <li>Do not use a VPN or any other way to get around the country check. If you do, you act at your own risk and in breach of these terms.</li>
+      <li>You are responsible for knowing and following the laws that apply to you, including tax.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span>03</span>The odds and the values</h2>
+    <p>The odds and values of a round are fixed in the contract when the round opens. A later change only applies to later rounds.</p>
+    <table>
+      <tr><th>Tier</th><th>Chance</th><th>Value</th><th>Stock</th></tr>
+      <tr><td>Common</td><td>77 in 100</td><td>$6.30</td><td>SPY</td></tr>
+      <tr><td>Rare</td><td>22 in 100</td><td>$15</td><td>NVDA or COIN</td></tr>
+      <tr><td>Legendary</td><td>1 in 100</td><td>$100</td><td>ANT or SPCX</td></tr>
+    </table>
+    <p>The value is in US dollars at delivery. The amount of stock you receive is what that value buys on the market when the box is delivered, so it depends on the price at that moment. Once delivered, the stock's price can go up or down, including to zero.</p>
+  </section>
+
+  <section>
+    <h2><span>04</span>How a box is drawn</h2>
+    <ul>
+      <li>Before a round opens, the hash of a secret seed is published in the contract.</li>
+      <li>Each paid box gets a number. When the round closes, the seed is revealed; the contract rejects any seed that does not match the published hash.</li>
+      <li>The result of each box is <code>keccak256(seed, box number) mod 10,000</code>. Anyone can recompute it from the public data.</li>
+      <li>The operator of the draw knows the seed before the round closes. It cannot change it, and the contract only accepts delivery of the stock that was drawn.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span>05</span>Delivery and refunds</h2>
+    <ul>
+      <li>Your payment stays in the contract until your stock is delivered.</li>
+      <li>If the seed is not revealed within 6 hours after a round closes, or a box is not delivered within 24 hours, anyone can trigger a full refund of that box in USDG.</li>
+      <li>Apart from these cases, a paid box cannot be cancelled or refunded.</li>
+      <li>Network fees are paid by you and are never refunded.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span>06</span>Gifts</h2>
+    <ul>
+      <li>A gift link holds a one-time key after the <code>#</code>. Whoever has the link can open the box. Share it only with the person it is for. If the link is lost or leaked, we cannot recover it.</li>
+      <li>A gift that is not opened within 60 days goes back to the wallet that paid for it.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span>07</span>Risks</h2>
+    <ul>
+      <li>Smart contracts can have bugs. The Blind Stock contract has not been independently audited. You could lose what you paid.</li>
+      <li>Robinhood Chain, its bridges, USDG, the Stock Tokens, the exchanges used to buy them and the price feeds are run by third parties. Any of them can fail, pause or change.</li>
+      <li>Stock Tokens can be paused or restricted by their issuer, for example around a corporate event.</li>
+      <li>You are responsible for your wallet and its keys. Transactions on a blockchain cannot be reversed.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span>08</span>No advice, no warranty</h2>
+    <p>Nothing on this site is investment, financial, legal or tax advice. Blind Stock is provided "as is", without any warranty. To the extent the law allows, Blind Stock and the people who run it are not liable for any loss arising from your use of the site or the contract, beyond the price of the boxes you paid for.</p>
+  </section>
+
+  <section>
+    <h2><span>09</span>Changes</h2>
+    <p>These terms can change. The date at the top shows the latest version. A change never alters the odds or values of a round that is already open.</p>
+  </section>
+</main>
+<footer>Not affiliated with Robinhood or any listed company. Not available in the US, UK, Canada or Switzerland.</footer>
+</body>
+</html>

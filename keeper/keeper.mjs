@@ -1,18 +1,20 @@
 // Blind Stock keeper.
 //
 // Every ROUND_SECONDS it:
-//   1. writes a fresh secret seed to state/seeds.json, THEN closes the current round and opens the next one
+//   1. takes the seed of the next round (derived from SEED_SECRET, or a random one written to state/seeds.json first), THEN closes the current round and opens the next one
 //      with keccak256(seed) committed on-chain (rotate);
 //   2. reveals the seed of every closed round (reveal) — the contract checks it against the committed hash;
 //   3. for every paid box of a revealed round: reads the drawn stock and value from the contract, buys that
 //      value of the stock on KyberSwap with USDG from the keeper wallet, and delivers it (fulfil).
 //
 // DRY_RUN=1 (the default) reads the chain and prints what it would do; it never signs anything.
-// Secrets (KEEPER_KEY, seeds) stay on this machine / server: never in the site, never in a shared file.
+// Secrets (KEEPER_KEY, SEED_SECRET, seeds) stay on this machine / server: never in the site, never in a shared file.
+// With SEED_SECRET (32 bytes hex), the seed of round r is keccak256(SEED_SECRET, r): nothing to back up but that
+// secret, and a server that loses its disk can still reveal every round. Revealing one seed does not reveal the secret.
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { createPublicClient, createWalletClient, http, defineChain, formatUnits, maxUint256 } from "viem";
+import { createPublicClient, createWalletClient, http, defineChain, formatUnits, maxUint256, keccak256, encodePacked } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { boxesAbi, erc20Abi } from "./abi.mjs";
 import { seedHash } from "./draw.mjs";
@@ -32,13 +34,16 @@ const ONCE = process.argv.includes("--once");
 const SWAP_MODE = env("SWAP_MODE", "kyber");
 const LOCAL_PRICE = Number(env("LOCAL_PRICE", "250"));
 const CHAIN_ID = Number(env("CHAIN_ID", "4663"));
+const SEED_SECRET = env("SEED_SECRET", "");
+if (SEED_SECRET && !/^0x[0-9a-fA-F]{64}$/.test(SEED_SECRET)) { console.error("SEED_SECRET must be 0x + 64 hex characters"); process.exit(1); }
+const derivedSeed = (r) => (SEED_SECRET ? keccak256(encodePacked(["bytes32", "uint256"], [SEED_SECRET, BigInt(r)])) : null);
 
 export const robinhood = defineChain({
   id: CHAIN_ID,
   name: CHAIN_ID === 4663 ? "Robinhood Chain" : "Local test chain",
   nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
   rpcUrls: { default: { http: [RPC_URL] } },
-  blockExplorers: { default: { name: "Blockscout", url: "https://explorer.chain.robinhood.com" } },
+  blockExplorers: { default: { name: "Blockscout", url: "https://robinhoodchain.blockscout.com" } },
 });
 
 const log = (...a) => console.log(new Date().toISOString(), ...a);
@@ -121,7 +126,7 @@ async function tick() {
     if (!R.closed && hasBoxes && now - openedAt >= ROUND_SECONDS) rotateNow = true;
   }
   if (rotateNow) {
-    const seed = "0x" + crypto.randomBytes(32).toString("hex");
+    const seed = derivedSeed(cur + 1) ?? "0x" + crypto.randomBytes(32).toString("hex");
     seeds[cur + 1] = { seed, openedAt: now }; // saved BEFORE the commit: a lost seed would block a round
     saveSeeds(seeds);
     await send("rotate", [seedHash(seed)]);
@@ -134,7 +139,7 @@ async function tick() {
     const R = await read("rounds", [BigInt(r)]);
     if (!R.closed) continue;
     if (!R.revealed) {
-      const s = seeds[r]?.seed;
+      const s = seeds[r]?.seed ?? derivedSeed(r);
       if (!s) { log(`round ${r}: seed missing on this machine, cannot reveal (boxes will be refundable)`); continue; }
       if (DRY_RUN) { log(`[dry-run] reveal round ${r}`); continue; }
       await send("reveal", [BigInt(r), s]);

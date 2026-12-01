@@ -3,9 +3,11 @@
   "private": true,
   "type": "module",
   "version": "0.1.0",
+  "engines": { "node": ">=20" },
   "description": "Blind Stock keeper: opens rounds with a committed seed, reveals it, buys the drawn stock on KyberSwap and delivers it.",
   "scripts": {
     "check": "node check-chain.mjs",
+    "start": "node keeper.mjs",
     "keeper": "node keeper.mjs",
     "test": "node --test"
   },

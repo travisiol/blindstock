@@ -3,7 +3,9 @@
 // OWNER should be a multisig or a hardware wallet; KEEPER is the hot wallet of the keeper.
 // TREASURY receives box prices; it defaults to KEEPER (owner's choice, 1 Dec 2026): the keeper refills itself at each
 // delivery and the margin builds up there, to be swept by hand. Set TREASURY=0x… to send prices elsewhere.
-// Optional: FEEDS='{"0x117c…":"0xFeed…"}' (Chainlink USD feed per stock) to enable the value check and vault deliveries.
+// Chainlink USD feeds (price of one token) from docs.chain.link, Robinhood Chain mainnet, checked on 1 Dec 2026.
+// ANT and SPCX have no Chainlink feed yet: their deliveries are not value-checked and cannot come from the vault.
+// FEEDS='{"0x…token":"0x…feed"}' overrides this table.
 const { ethers } = require("hardhat");
 
 const USDG = "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168";
@@ -13,6 +15,11 @@ const STOCK = {
   COIN: "0x6330D8C3178a418788dF01a47479c0ce7CCF450b",
   ANT: "0xbbB6c29bCc3a1028A2B54310DF73F4F7A3bcB373",
   SPCX: "0x4a0E65A3EcceC6dBe60AE065F2e7bb85Fae35eEa",
+};
+const DEFAULT_FEEDS = {
+  [STOCK.SPY]: "0x319724394D3A0e3669269846abE664Cd621f9f6A", // RHSPY / USD
+  [STOCK.NVDA]: "0x379EC4f7C378F34a1B47E4F3cbeBCbAC3E8E9F15", // RHNVDA / USD
+  [STOCK.COIN]: "0xA3a468A452940B7D6b69991207B508c609a98Ef2", // Robinhood COIN / USD
 };
 const U = (x) => ethers.parseUnits(String(x), 6);
 
@@ -33,7 +40,7 @@ async function main() {
 
   // the published table: 77 / 22 / 1 in 100 -> $6.30 / $15 / $100 (average $9.15 for $10) — to be confirmed by the owner
   await (await boxes.setOdds([7700, 9900, 10000], [U("6.30"), U(15), U(100)], [[STOCK.SPY], [STOCK.NVDA, STOCK.COIN], [STOCK.ANT, STOCK.SPCX]])).wait();
-  const feeds = JSON.parse(process.env.FEEDS || "{}");
+  const feeds = process.env.FEEDS ? JSON.parse(process.env.FEEDS) : DEFAULT_FEEDS;
   for (const [token, feed] of Object.entries(feeds)) await (await boxes.setPriceFeed(token, feed)).wait();
   if (OWNER.toLowerCase() !== deployer.address.toLowerCase()) {
     await (await boxes.transferOwnership(OWNER)).wait();

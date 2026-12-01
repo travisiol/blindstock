@@ -4,7 +4,7 @@ export const CONFIG = {
   chainId: 4663,
   chainName: "Robinhood Chain",
   rpc: "https://rpc.mainnet.chain.robinhood.com",
-  explorer: "https://explorer.chain.robinhood.com", // to check before launch
+  explorer: "https://robinhoodchain.blockscout.com", // official Blockscout explorer (checked 1 Dec 2026)
   contract: "",
   usdg: "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
   usdgDecimals: 6,
